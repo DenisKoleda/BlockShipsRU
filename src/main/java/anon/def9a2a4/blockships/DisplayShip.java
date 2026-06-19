@@ -1040,6 +1040,14 @@ public class DisplayShip implements Listener {
             }
         }
 
+        if ("custom".equals(shipType)) {
+            p.sendMessage(net.kyori.adventure.text.Component.text("Кастомный корабль собирается через штурвал, а не через набор.")
+                    .color(net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+            p.sendMessage(net.kyori.adventure.text.Component.text("Возьми /blockships give custom, поставь штурвал на постройку и нажми ПКМ.")
+                    .color(net.kyori.adventure.text.format.NamedTextColor.GRAY));
+            return;
+        }
+
         // Get the ship model for this ship type
         ShipModel shipModel = shipModels.get(shipType);
         if (shipModel == null) {

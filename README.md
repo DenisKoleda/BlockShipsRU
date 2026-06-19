@@ -59,6 +59,7 @@ D:\Documents\Minecraft\server-dev\plugins\ProtocolLib.jar
 /blockships help
 /blockships info
 /blockships give ship_wheel
+/blockships give custom
 /blockships give smallship
 /blockships give bigship
 /blockships give smallairship
@@ -71,7 +72,7 @@ D:\Documents\Minecraft\server-dev\plugins\ProtocolLib.jar
 
 1. Install `BlockShipsRU.jar` and ProtocolLib into `server-dev\plugins`.
 2. Start the local Paper/Purpur server.
-3. Run `/blockships give ship_wheel`.
+3. Run `/blockships give custom` or `/blockships give ship_wheel`.
 4. Build a small wood platform, place the wheel on it, right-click the wheel.
 5. Use the menu to detect and assemble the ship.
 6. Board it and test WASD movement with a friend as passenger.

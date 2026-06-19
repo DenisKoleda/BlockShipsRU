@@ -23,3 +23,8 @@ Observed startup notes:
 - No `ERROR`/`SEVERE` entries remained in the final startup check.
 
 Manual gameplay validation still needed: `/blockships help`, `/blockships give ship_wheel`, custom ship assembly, boarding, WASD steering, passenger behavior with a friend, and disassembly.
+
+## Unreleased Fix Notes
+
+- Fixed `/blockships give custom`: it should give a ship wheel for custom block-built ships.
+- Old invalid `custom` kits should now show guidance instead of repeated "unknown ship type" errors.

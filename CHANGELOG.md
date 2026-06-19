@@ -4,7 +4,9 @@ All notable changes to this local BlockShipsRU fork are recorded here.
 
 ## Unreleased
 
-- Keep future local test changes here before cutting a new jar.
+- Treat `/blockships give custom` as an alias for a ship wheel instead of creating an invalid prefab kit.
+- Hide technical `ships.custom` from prefab-kit handling and tab completion.
+- Show guidance instead of repeated "unknown ship type" errors when an old invalid custom kit is used.
 
 ## 0.1.0 - 2026-06-19
 

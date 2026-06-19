@@ -20,6 +20,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class BlockShipsPlugin extends JavaPlugin {
 
@@ -99,6 +100,35 @@ public class BlockShipsPlugin extends JavaPlugin {
 
     public ShipWheelManager getShipWheelManager() {
         return shipWheelManager;
+    }
+
+    private boolean isPrefabShipType(String shipType) {
+        return getConfig().contains("ships." + shipType + ".model-path");
+    }
+
+    private List<String> getGiveItemTypes() {
+        List<String> types = new ArrayList<>();
+        types.add("ship_wheel");
+        types.add("custom");
+
+        var shipsSection = getConfig().getConfigurationSection("ships");
+        if (shipsSection != null) {
+            for (String shipType : shipsSection.getKeys(false)) {
+                if (isPrefabShipType(shipType)) {
+                    types.add(shipType);
+                }
+            }
+        }
+        return types;
+    }
+
+    private void sendGiveUsage(CommandSender sender) {
+        sender.sendMessage("Использование: /blockships give <item>");
+        sender.sendMessage("Доступные предметы:");
+        for (String type : getGiveItemTypes()) {
+            sender.sendMessage("  - " + type);
+        }
+        sender.sendMessage("§7custom выдаёт штурвал для корабля, который ты строишь из блоков.");
     }
 
     private void sendHelp(CommandSender sender) {
@@ -235,39 +265,29 @@ public class BlockShipsPlugin extends JavaPlugin {
                 }
 
                 if (args.length < 2) {
-                    sender.sendMessage("Использование: /blockships give <item>");
-                    sender.sendMessage("Доступные предметы:");
-                    sender.sendMessage("  - ship_wheel");
-                    var shipsSection = getConfig().getConfigurationSection("ships");
-                    if (shipsSection != null) {
-                        for (String shipType : shipsSection.getKeys(false)) {
-                            sender.sendMessage("  - " + shipType);
-                        }
-                    }
+                    sendGiveUsage(sender);
                     return true;
                 }
 
-                String itemType = args[1].toLowerCase();
+                String itemType = args[1].toLowerCase(Locale.ROOT);
 
-                // Handle ship_wheel specially
-                if (itemType.equals("ship_wheel")) {
+                // Custom block ships are assembled through a placed wheel, not a prefab kit.
+                if (itemType.equals("ship_wheel") || itemType.equals("custom")) {
                     ItemStack wheel = displayShip.createShipWheelItem();
                     player.getInventory().addItem(wheel);
-                    sender.sendMessage("Штурвал выдан.");
+                    if (itemType.equals("custom")) {
+                        sender.sendMessage("Штурвал для кастомного корабля выдан.");
+                        sender.sendMessage("§7Поставь его на свою постройку и нажми ПКМ, чтобы открыть меню сборки.");
+                    } else {
+                        sender.sendMessage("Штурвал выдан.");
+                    }
                     return true;
                 }
 
-                // Verify ship type exists in config
-                if (!getConfig().contains("ships." + itemType)) {
+                // Verify this is a real prefab ship kit, not a technical config entry like ships.custom.
+                if (!isPrefabShipType(itemType)) {
                     sender.sendMessage("Неизвестный предмет: " + itemType);
-                    sender.sendMessage("Доступные предметы:");
-                    sender.sendMessage("  - ship_wheel");
-                    var shipsSection = getConfig().getConfigurationSection("ships");
-                    if (shipsSection != null) {
-                        for (String type : shipsSection.getKeys(false)) {
-                            sender.sendMessage("  - " + type);
-                        }
-                    }
+                    sendGiveUsage(sender);
                     return true;
                 }
 
@@ -518,15 +538,7 @@ public class BlockShipsPlugin extends JavaPlugin {
             String subcommand = args[0].toLowerCase();
 
             if (subcommand.equals("give") && sender.hasPermission("blockships.give")) {
-                // Complete with ship_wheel and ship types from config
-                List<String> types = new ArrayList<>();
-                types.add("ship_wheel");
-                var shipsSection = getConfig().getConfigurationSection("ships");
-                if (shipsSection != null) {
-                    types.addAll(shipsSection.getKeys(false));
-                }
-
-                for (String type : types) {
+                for (String type : getGiveItemTypes()) {
                     if (type.toLowerCase().startsWith(args[1].toLowerCase())) {
                         completions.add(type);
                     }
