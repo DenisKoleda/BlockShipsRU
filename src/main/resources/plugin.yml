@@ -1,0 +1,42 @@
+name: BlockShipsRU
+main: anon.def9a2a4.blockships.BlockShipsPlugin
+version: ${version}
+api-version: 1.21
+authors:
+  - def9a2a4
+  - denis
+description: Локальная русифицированная версия BlockShips для Paper/Purpur 26.2.
+softdepend: [ProtocolLib]
+
+commands:
+  blockships:
+    description: Команды для кораблей и дирижаблей
+    usage: |
+      /blockships help - Помощь
+      /blockships info - Статистика кораблей и штурвалов
+      /blockships dismount - Слезть с корабля
+      /blockships highlightcolliders - Подсветить коллизии
+      /blockships reload - Перезагрузить конфиг
+      /blockships give <item> - Выдать штурвал или набор корабля
+      /blockships recipes [player] - Открыть рецепты
+      /blockships forcedisassembleall - Принудительно разобрать все корабли
+      /blockships killentities - Удалить сущности BlockShipsRU
+    aliases:
+      - shipsru
+
+permissions:
+  blockships.reload:
+    description: Позволяет перезагружать конфигурацию плагина.
+    default: op
+  blockships.give:
+    description: Позволяет выдавать корабельные предметы.
+    default: op
+  blockships.recipes:
+    description: Позволяет открывать рецепты игрокам.
+    default: op
+  blockships.admin:
+    description: Позволяет использовать административные команды.
+    default: op
+  blockships.dismount:
+    description: Позволяет слезать с кораблей командой.
+    default: true

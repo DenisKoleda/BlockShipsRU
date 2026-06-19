@@ -1,0 +1,193 @@
+package anon.def9a2a4.blockships.blockconfig;
+
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+
+import java.util.*;
+
+/**
+ * Detects ship blocks using 6-direction flood fill algorithm.
+ * Starts at a ship wheel and expands to all connected allowed blocks.
+ */
+public class ShipDetector {
+
+    // 6 directions: +X, -X, +Y, -Y, +Z, -Z (no diagonals)
+    private static final int[][] DIRECTIONS = {
+        {1, 0, 0},   // East
+        {-1, 0, 0},  // West
+        {0, 1, 0},   // Up
+        {0, -1, 0},  // Down
+        {0, 0, 1},   // South
+        {0, 0, -1}   // North
+    };
+
+    private final BlockConfigManager configManager;
+    private final int maxShipSize;
+    private final int maxScanSize;
+
+    public ShipDetector(int maxShipSize, int maxScanSize) {
+        this.configManager = BlockConfigManager.getInstance();
+        this.maxShipSize = maxShipSize;
+        this.maxScanSize = maxScanSize;
+    }
+
+    /**
+     * Internal result for detectShipInternal with scan state.
+     */
+    private static class InternalScanResult {
+        final Set<Location> blocks;
+        final boolean exceededLimit;
+        final boolean scanLimitHit;
+
+        InternalScanResult(Set<Location> blocks, boolean exceededLimit, boolean scanLimitHit) {
+            this.blocks = blocks;
+            this.exceededLimit = exceededLimit;
+            this.scanLimitHit = scanLimitHit;
+        }
+    }
+
+    /**
+     * Detect all ship blocks starting from the ship wheel location.
+     * Uses BFS flood fill with 6-direction expansion.
+     * Continues scanning past maxShipSize up to maxScanSize to report actual size.
+     *
+     * @param startLocation The ship wheel location
+     * @return Internal result with blocks and status flags
+     */
+    private InternalScanResult detectShipInternal(Location startLocation) {
+        Set<Location> shipBlocks = new HashSet<>();
+        Queue<Location> frontier = new LinkedList<>();
+        boolean exceededLimit = false;
+
+        // Start with the initial location
+        frontier.add(startLocation.clone());
+        shipBlocks.add(startLocation.clone());
+
+        // BFS flood fill
+        while (!frontier.isEmpty()) {
+            Location current = frontier.poll();
+
+            // Check all 6 adjacent blocks
+            for (int[] direction : DIRECTIONS) {
+                Location neighbor = current.clone().add(direction[0], direction[1], direction[2]);
+
+                // Skip if already visited
+                if (shipBlocks.contains(neighbor)) {
+                    continue;
+                }
+
+                // Check if we've hit the scan limit (hard stop)
+                if (shipBlocks.size() >= maxScanSize) {
+                    return new InternalScanResult(shipBlocks, true, true);
+                }
+
+                // Check if we've exceeded the ship size limit (continue scanning but mark as exceeded)
+                if (shipBlocks.size() >= maxShipSize) {
+                    exceededLimit = true;
+                }
+
+                // Check if the block is allowed
+                Block block = neighbor.getBlock();
+                Material material = block.getType();
+
+                if (material.isAir()) {
+                    // Skip air blocks
+                    continue;
+                }
+
+                if (!configManager.isAllowed(material)) {
+                    // Skip forbidden blocks (don't add to ship, but continue scanning)
+                    continue;
+                }
+
+                // Valid block, add to ship and frontier
+                shipBlocks.add(neighbor.clone());
+                frontier.add(neighbor.clone());
+            }
+        }
+
+        return new InternalScanResult(shipBlocks, exceededLimit, false);
+    }
+
+    /**
+     * Detect all ship blocks starting from the ship wheel location.
+     * Uses BFS flood fill with 6-direction expansion.
+     *
+     * @param startLocation The ship wheel location
+     * @return Set of all blocks that are part of the ship, or null if detection failed
+     */
+    public Set<Location> detectShip(Location startLocation) {
+        InternalScanResult result = detectShipInternal(startLocation);
+        if (result.exceededLimit) {
+            return null;
+        }
+        return result.blocks;
+    }
+
+    /**
+     * Detect ship and return detailed information about the ship.
+     */
+    public ShipDetectionResult detectShipDetailed(Location startLocation) {
+        InternalScanResult result = detectShipInternal(startLocation);
+
+        if (result.blocks.isEmpty()) {
+            return new ShipDetectionResult(false, "Подходящие блоки корабля не найдены", null, 0, false);
+        }
+
+        int blockCount = result.blocks.size();
+
+        if (result.scanLimitHit) {
+            // Ship so big we stopped counting
+            String message = "В корабле минимум " + blockCount + " блоков, сканирование остановлено. Максимум: " + maxShipSize;
+            return new ShipDetectionResult(false, message, null, blockCount, true);
+        }
+
+        if (result.exceededLimit) {
+            // Ship over limit but fully scanned
+            String message = "В корабле " + blockCount + " блоков, это больше максимума " + maxShipSize;
+            return new ShipDetectionResult(false, message, null, blockCount, false);
+        }
+
+        return new ShipDetectionResult(true, "Корабль найден. Блоков: " + blockCount, result.blocks, blockCount, false);
+    }
+
+    /**
+     * Result of ship detection.
+     */
+    public static class ShipDetectionResult {
+        private final boolean success;
+        private final String message;
+        private final Set<Location> blocks;
+        private final int blockCount;
+        private final boolean scanLimitHit;
+
+        public ShipDetectionResult(boolean success, String message, Set<Location> blocks, int blockCount, boolean scanLimitHit) {
+            this.success = success;
+            this.message = message;
+            this.blocks = blocks;
+            this.blockCount = blockCount;
+            this.scanLimitHit = scanLimitHit;
+        }
+
+        public boolean isSuccess() {
+            return success;
+        }
+
+        public String getMessage() {
+            return message;
+        }
+
+        public Set<Location> getBlocks() {
+            return blocks;
+        }
+
+        public int getBlockCount() {
+            return blockCount;
+        }
+
+        public boolean isScanLimitHit() {
+            return scanLimitHit;
+        }
+    }
+}
