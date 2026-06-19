@@ -106,6 +106,17 @@ public class BlockShipsPlugin extends JavaPlugin {
         return getConfig().contains("ships." + shipType + ".model-path");
     }
 
+    private String getGiveItemDisplayName(String itemType) {
+        return switch (itemType) {
+            case "ship_wheel" -> "штурвал корабля";
+            case "custom" -> "кастомный корабль из блоков";
+            case "smallship" -> "малый корабль";
+            case "bigship" -> "большой корабль";
+            case "smallairship" -> "малый дирижабль";
+            default -> itemType;
+        };
+    }
+
     private List<String> getGiveItemTypes() {
         List<String> types = new ArrayList<>();
         types.add("ship_wheel");
@@ -126,7 +137,7 @@ public class BlockShipsPlugin extends JavaPlugin {
         sender.sendMessage("Использование: /blockships give <item>");
         sender.sendMessage("Доступные предметы:");
         for (String type : getGiveItemTypes()) {
-            sender.sendMessage("  - " + type);
+            sender.sendMessage("  - " + type + " §7(" + getGiveItemDisplayName(type) + ")");
         }
         sender.sendMessage("§7custom выдаёт штурвал для корабля, который ты строишь из блоков.");
     }
@@ -297,7 +308,7 @@ public class BlockShipsPlugin extends JavaPlugin {
 
                 // Give to player
                 player.getInventory().addItem(shipKit);
-                sender.sendMessage("Набор корабля выдан: " + itemType);
+                sender.sendMessage("Набор выдан: " + getGiveItemDisplayName(itemType) + " §7(" + itemType + ")");
                 return true;
             }
 

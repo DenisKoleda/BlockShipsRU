@@ -229,6 +229,11 @@ class CustomItemIngredient implements RecipeIngredient {
         String displayName = stack.getItemMeta().getDisplayName();
         String itemSuffix = extractSuffix(customItem.getDisplayNameTemplate());
 
+        String storedVariant = CustomItem.extractVariantFromLore(stack);
+        if (storedVariant != null && !storedVariant.isBlank()) {
+            return storedVariant;
+        }
+
         // Extract prefix: "Red Balloon" -> "Red"
         String prefix = displayName.replace(itemSuffix, "").trim();
 

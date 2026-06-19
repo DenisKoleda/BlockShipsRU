@@ -1454,7 +1454,7 @@ public class ShipInstance {
         String direction = speedPercent >= 0 ? ">" : "<";
         String color = speedPercent >= 0 ? "§a" : "§c";  // Green for forward, red for reverse
 
-        bar.append("§7Speed: ").append(color).append(direction).append(" §7[");
+        bar.append("§7Скорость: ").append(color).append(direction).append(" §7[");
         for (int i = 0; i < barLength; i++) {
             if (i < filledBars) {
                 bar.append(color).append("|");

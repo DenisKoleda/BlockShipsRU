@@ -18,6 +18,38 @@ import java.util.stream.Collectors;
  * Utility class for item, recipe, and material operations.
  */
 public class ItemUtil {
+    private static final Map<String, String> RU_DISPLAY_NAMES = Map.ofEntries(
+            Map.entry("OAK", "Дуб"),
+            Map.entry("SPRUCE", "Ель"),
+            Map.entry("BIRCH", "Береза"),
+            Map.entry("JUNGLE", "Тропическое дерево"),
+            Map.entry("ACACIA", "Акация"),
+            Map.entry("DARK_OAK", "Темный дуб"),
+            Map.entry("MANGROVE", "Мангр"),
+            Map.entry("CHERRY", "Вишня"),
+            Map.entry("BAMBOO", "Бамбук"),
+            Map.entry("PALE_OAK", "Бледный дуб"),
+            Map.entry("CRIMSON", "Багровое дерево"),
+            Map.entry("WARPED", "Искаженное дерево"),
+            Map.entry("WHITE", "Белый"),
+            Map.entry("LIGHT_GRAY", "Светло-серый"),
+            Map.entry("GRAY", "Серый"),
+            Map.entry("BLACK", "Черный"),
+            Map.entry("BROWN", "Коричневый"),
+            Map.entry("RED", "Красный"),
+            Map.entry("ORANGE", "Оранжевый"),
+            Map.entry("YELLOW", "Желтый"),
+            Map.entry("LIME", "Лаймовый"),
+            Map.entry("GREEN", "Зеленый"),
+            Map.entry("CYAN", "Бирюзовый"),
+            Map.entry("LIGHT_BLUE", "Голубой"),
+            Map.entry("BLUE", "Синий"),
+            Map.entry("PURPLE", "Фиолетовый"),
+            Map.entry("MAGENTA", "Пурпурный"),
+            Map.entry("PINK", "Розовый"),
+            Map.entry("GOLD", "Золото")
+    );
+
 
     /**
      * Registers all recipes (ships and custom items) for a plugin.
@@ -233,13 +265,22 @@ public class ItemUtil {
     }
 
     /**
-     * Formats a material name for display.
-     * Converts "DARK_OAK" -> "Dark Oak" or "SPRUCE" -> "Spruce"
+     * Formats a material or variant key for display.
+     * Converts common wood and color keys to Russian names.
      *
      * @param name The material name to format
      * @return The formatted name
      */
     public static String formatMaterialName(String name) {
+        if (name == null || name.isBlank()) {
+            return "";
+        }
+
+        String mapped = RU_DISPLAY_NAMES.get(name.toUpperCase(Locale.ROOT));
+        if (mapped != null) {
+            return mapped;
+        }
+
         return Arrays.stream(name.split("_"))
                 .map(word -> word.substring(0, 1).toUpperCase() + word.substring(1).toLowerCase())
                 .collect(Collectors.joining(" "));

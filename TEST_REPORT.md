@@ -28,3 +28,6 @@ Manual gameplay validation still needed: `/blockships help`, `/blockships give s
 
 - Fixed `/blockships give custom`: it should give a ship wheel for custom block-built ships.
 - Old invalid `custom` kits should now show guidance instead of repeated "unknown ship type" errors.
+- Common wood/color placeholders should now render as Russian names while preserving internal recipe keys.
+- Visible action bars for speed and ship health should now be Russian.
+- Ship storage container titles from scanned custom ships should now be Russian.

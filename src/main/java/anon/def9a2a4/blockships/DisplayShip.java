@@ -738,9 +738,16 @@ public class DisplayShip implements Listener {
      * Create a ship kit for a specific ship type with custom banner and wood type.
      */
     public static ItemStack createShipKit(String shipType, ItemStack banner, String woodType, org.bukkit.plugin.Plugin plugin) {
+        if ("custom".equals(shipType)) {
+            if (plugin instanceof BlockShipsPlugin blockShipsPlugin && blockShipsPlugin.getDisplayShip() != null) {
+                return blockShipsPlugin.getDisplayShip().createShipWheelItem();
+            }
+            return new ItemStack(Material.PLAYER_HEAD);
+        }
+
         // Check if item is in ships or custom-items section
         String recipePath;
-        if (plugin.getConfig().contains("ships." + shipType)) {
+        if (plugin.getConfig().contains("ships." + shipType + ".model-path")) {
             recipePath = "ships." + shipType + ".recipe";
         } else if (plugin.getConfig().contains("custom-items." + shipType)) {
             recipePath = "custom-items." + shipType + ".recipe";
@@ -1490,7 +1497,7 @@ public class DisplayShip implements Listener {
             Entity damager = damageByEntity.getDamager();
             if (damager instanceof Player attackerPlayer) {
                 int displayHealth = (int) java.lang.Math.ceil(java.lang.Math.max(0, newHealth));
-                String healthText = "§cShip Health: §f" + displayHealth + "/" + (int) maxHealth;
+                String healthText = "§cПрочность корабля: §f" + displayHealth + "/" + (int) maxHealth;
                 attackerPlayer.sendActionBar(net.kyori.adventure.text.Component.text(healthText));
             }
         }
@@ -1562,7 +1569,7 @@ public class DisplayShip implements Listener {
         // Show feedback if shooter is a player
         if (projectile.getShooter() instanceof Player player) {
             int displayHealth = (int) Math.ceil(Math.max(0, newHealth));
-            String healthText = "§cShip Health: §f" + displayHealth + "/" + (int) maxHealth;
+            String healthText = "§cПрочность корабля: §f" + displayHealth + "/" + (int) maxHealth;
             player.sendActionBar(net.kyori.adventure.text.Component.text(healthText));
         }
 
@@ -1667,7 +1674,7 @@ public class DisplayShip implements Listener {
      */
     private void notifyRidersOfHealth(ShipInstance ship, double currentHealth, double maxHealth) {
         int displayHealth = (int) Math.ceil(Math.max(0, currentHealth));
-        String healthText = "§cShip Health: §f" + displayHealth + "/" + (int) maxHealth;
+        String healthText = "§cПрочность корабля: §f" + displayHealth + "/" + (int) maxHealth;
 
         for (Shulker seat : ship.seatShulkers) {
             if (seat != null && seat.isValid()) {
@@ -1714,7 +1721,7 @@ public class DisplayShip implements Listener {
         double maxHealthValue = maxHealthInstance != null ? maxHealthInstance.getValue() : 100.0;
         player.sendMessage("§eHealth: §f" + String.format("%.1f", inst.vehicle.getHealth()) + "/" +
                           String.format("%.1f", maxHealthValue));
-        player.sendMessage("§eSpeed: §f" + String.format("%.3f", inst.physics.currentSpeed));
+        player.sendMessage("§eСкорость: §f" + String.format("%.3f", inst.physics.currentSpeed));
 
         // Find the CollisionBox for this shulker
         CollisionBox matchedBox = null;

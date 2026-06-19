@@ -860,26 +860,26 @@ public class BlockStructureScanner {
             case CHEST:
             case TRAPPED_CHEST:
                 storageType = ShipModel.StorageType.CHEST;
-                name = "Ship Chest";
+                name = "Сундук корабля";
                 break;
             case BARREL:
                 storageType = ShipModel.StorageType.CHEST;
-                name = "Ship Barrel";
+                name = "Бочка корабля";
                 break;
             case FURNACE:
             case BLAST_FURNACE:
             case SMOKER:
                 storageType = ShipModel.StorageType.CHEST;  // Furnaces have 3 slots but we'll use CHEST type
-                name = "Ship Furnace";
+                name = "Печь корабля";
                 break;
             case HOPPER:
                 storageType = ShipModel.StorageType.HOPPER;
-                name = "Ship Hopper";
+                name = "Воронка корабля";
                 break;
             case DROPPER:
             case DISPENSER:
                 storageType = ShipModel.StorageType.DROPPER;
-                name = "Ship Dropper";
+                name = "Выбрасыватель корабля";
                 break;
             default:
                 return null;  // Not a recognized storage type

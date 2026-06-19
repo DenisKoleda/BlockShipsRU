@@ -202,7 +202,7 @@ hopper:
   collider: true
   storage:
     type: HOPPER
-    name: "Hopper"
+    name: "Воронка корабля"
 
 # === COPPER (weight: 3) ===
 # Matches all copper block variants including cut variants
@@ -366,7 +366,7 @@ dispenser:
   collider: true
   storage:
     type: DROPPER
-    name: "Dispenser"
+    name: "Раздатчик корабля"
 
 dropper:
   allowed: true
@@ -374,7 +374,7 @@ dropper:
   collider: true
   storage:
     type: DROPPER
-    name: "Dropper"
+    name: "Выбрасыватель корабля"
 
 # === STORAGE (weight: 2-3) ===
 chest:
@@ -384,7 +384,7 @@ chest:
     size: 0.9
   storage:
     type: CHEST
-    name: "Chest"
+    name: "Сундук корабля"
   display_rotation: true  # BlockDisplay ignores facing property
 
 trapped_chest:
@@ -394,7 +394,7 @@ trapped_chest:
     size: 0.9
   storage:
     type: CHEST
-    name: "Trapped Chest"
+    name: "Сундук-ловушка корабля"
   display_rotation: true
 
 "*copper_chest":
@@ -404,7 +404,7 @@ trapped_chest:
     size: 0.9
   storage:
     type: CHEST
-    name: "Copper Chest"
+    name: "Медный сундук корабля"
   display_rotation: true
 
 barrel:
@@ -413,7 +413,7 @@ barrel:
   collider: true
   storage:
     type: CHEST
-    name: "Barrel"
+    name: "Бочка корабля"
   display_rotation: true
 
 furnace:
@@ -443,7 +443,7 @@ crafting_table:
   collider: true
   storage:
     type: CHEST
-    name: "Shulker Box"
+    name: "Шалкеровый ящик корабля"
 
 # === GLASS (weight: 1) ===
 glass:

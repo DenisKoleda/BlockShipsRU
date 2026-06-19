@@ -32,7 +32,7 @@ public final class WoodTypeUtil {
     public static String formatPlaceholders(String text, String woodType) {
         if (text == null) return null;
         if (woodType == null) {
-            return text.replace("{WOOD_TYPE}", "Wood").replace("{VARIANT}", "");
+            return text.replace("{WOOD_TYPE}", "Дерево").replace("{VARIANT}", "");
         }
         String woodName = ItemUtil.formatMaterialName(woodType);
         return text.replace("{WOOD_TYPE}", woodName).replace("{VARIANT}", woodName);

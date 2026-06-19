@@ -73,9 +73,6 @@ public class CustomItem {
         } else {
             lore.add(net.kyori.adventure.text.Component.text("Тип: " + formatVariantName(variant))
                     .color(net.kyori.adventure.text.format.NamedTextColor.GRAY));
-            // Store variant in lore for easy extraction (used for airship balloon colors)
-            lore.add(net.kyori.adventure.text.Component.text("Вариант: " + variant)
-                    .color(net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY));
         }
         meta.lore(lore);
 
@@ -125,11 +122,8 @@ public class CustomItem {
     }
 
     /**
-     * Extracts the variant from a custom item's lore.
-     * Looks for "Variant: XXX" in the lore and returns the variant string.
-     *
-     * @param item The item to extract variant from
-     * @return The variant string (e.g., "RED", "BLUE") or null if not found
+     * Extracts the machine variant from custom item metadata or lore.
+     * Display names can be localized, but recipe and texture logic needs keys like RED or OAK.
      */
     public static String extractVariantFromLore(ItemStack item) {
         if (item == null || !item.hasItemMeta()) {
@@ -137,6 +131,16 @@ public class CustomItem {
         }
 
         ItemMeta meta = item.getItemMeta();
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        for (NamespacedKey key : pdc.getKeys()) {
+            if ("item_variant".equals(key.getKey())) {
+                String variant = pdc.get(key, PersistentDataType.STRING);
+                if (variant != null && !variant.isBlank()) {
+                    return variant;
+                }
+            }
+        }
+
         if (!meta.hasLore()) {
             return null;
         }
@@ -150,6 +154,9 @@ public class CustomItem {
             String plainText = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(line);
             if (plainText.startsWith("Variant: ")) {
                 return plainText.substring("Variant: ".length());
+            }
+            if (plainText.startsWith("Вариант: ")) {
+                return plainText.substring("Вариант: ".length());
             }
         }
 
